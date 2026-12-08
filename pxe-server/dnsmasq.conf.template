@@ -1,0 +1,17 @@
+# Rendered by prepare-pxe.sh. Default = ProxyDHCP: the existing DHCP server keeps giving IPs,
+# this dnsmasq only answers the PXE boot request.
+port=0
+log-dhcp
+enable-tftp
+tftp-root=/tftp
+
+dhcp-match=set:ipxe,175
+@DHCP_BLOCK@
+
+# Firmware -> chainload iPXE; iPXE -> menu over HTTP
+pxe-service=tag:!ipxe,x86PC,"Photo Stand (iPXE BIOS)",undionly.kpxe
+pxe-service=tag:!ipxe,BC_EFI,"Photo Stand (iPXE UEFI)",ipxe.efi
+pxe-service=tag:!ipxe,X86-64_EFI,"Photo Stand (iPXE UEFI)",ipxe.efi
+pxe-service=tag:ipxe,x86PC,"Photo Stand",http://@PXE_SERVER_IP@:8080/boot.ipxe
+pxe-service=tag:ipxe,BC_EFI,"Photo Stand",http://@PXE_SERVER_IP@:8080/boot.ipxe
+pxe-service=tag:ipxe,X86-64_EFI,"Photo Stand",http://@PXE_SERVER_IP@:8080/boot.ipxe

@@ -1,0 +1,43 @@
+#!ipxe
+# Photo Stand - iPXE menu (rendered by prepare-pxe.sh)
+set base http://@PXE_SERVER_IP@:8080
+set args @KERNEL_ARGS@ photostand.bundle_url=${base}/offline/stand-images.tar.zst
+
+:menu
+menu === Photo Stand (Association Ephemere) ===
+item --key 1 live_primary   [1] Demarrer en mode LIVE - PC Principal (RAM)
+item --key 2 live_secondary [2] Demarrer en mode LIVE - PC Secondaire / Ingest (RAM)
+item --key 3 install        [3] Installer / Reinstaller le stand sur disque
+item --key 4 update         [4] Mettre a jour / Reparer un stand existant
+item --key 5 disk           [5] Demarrer sur le disque local (defaut 10s)
+item --key 6 shell          [6] Shell de diagnostic / secours
+choose --default disk --timeout 10000 target && goto ${target}
+
+:live_primary
+set extra photostand.mode=live photostand.profile=primary photostand.stand_id=stand-a
+goto boot
+:live_secondary
+set extra photostand.mode=live photostand.profile=secondary photostand.stand_id=stand-b
+goto boot
+:install
+set extra photostand.mode=install
+goto boot
+:update
+set extra photostand.mode=update
+goto boot
+:shell
+set extra photostand.mode=shell
+goto boot
+
+:boot
+kernel ${base}/netboot/bzImage ${args} ${extra} || goto failed
+initrd --name initrd ${base}/netboot/initrd || goto failed
+boot || goto failed
+
+:disk
+exit
+
+:failed
+echo Echec du chargement, retour au menu dans 5 s
+sleep 5
+goto menu

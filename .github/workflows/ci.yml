@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - name: Flake check (evaluation + shellcheck of every script)
+        run: nix flake check --print-build-logs
+      - name: Shellcheck standalone scripts
+        run: nix run nixpkgs#shellcheck -- scripts/*.sh pxe-server/scripts/*.sh
+      - name: Validate PXE compose
+        run: PXE_SERVER_IP=192.168.1.10 docker compose -f pxe-server/docker-compose.yml config --quiet
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            experimental-features = nix-command flakes
+      - name: Build ISO and netboot
+        run: |
+          nix build .#iso -o result-iso
+          nix build .#netboot -o result-netboot
+          mkdir dist
+          cp result-iso/iso/*.iso "dist/stand-os-${GITHUB_REF_NAME}-x86_64.iso"
+          tar -C result-netboot -chf - bzImage initrd netboot.ipxe | nix run nixpkgs#zstd -- -T0 -o "dist/stand-os-netboot-${GITHUB_REF_NAME}.tar.zst"
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: dist/*

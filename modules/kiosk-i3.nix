@@ -1,0 +1,86 @@
+{ config, lib, pkgs, ... }:
+
+let
+  cfg = config.stand;
+  s = import ../scripts.nix { inherit pkgs lib; };
+
+  waitPage = pkgs.writeText "stand-wait.html" ''
+    <!doctype html><meta charset="utf-8"><title>Photo Stand</title>
+    <body style="margin:0;background:#111;color:#eee;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh">
+    <div style="text-align:center"><h1>Photo Stand &mdash; Association &Eacute;ph&eacute;m&egrave;re</h1>
+    <p>D&eacute;marrage des services&hellip;</p></div>
+    <script>
+      const poll = () => fetch("http://localhost/health", { mode: "no-cors" })
+        .then(() => { location.href = "http://localhost/"; })
+        .catch(() => setTimeout(poll, 2000));
+      poll();
+    </script>
+  '';
+
+  i3Config = pkgs.writeText "stand-i3.conf" ''
+    set $mod Mod4
+    font pango:monospace 9
+    default_border none
+    default_floating_border none
+    hide_edge_borders both
+    focus_follows_mouse no
+
+    # Operator shortcuts
+    bindsym $mod+Return exec ${pkgs.xterm}/bin/xterm
+    bindsym $mod+Shift+m exec ${pkgs.xterm}/bin/xterm -e sudo stand-provision menu
+    bindsym $mod+Shift+t exec sudo systemctl restart photostand-tether
+    bindsym $mod+Shift+f exec ${s.stand-launch-frontend}/bin/stand-launch-frontend --restart
+    bindsym $mod+f fullscreen toggle
+    bindsym $mod+Left focus left
+    bindsym $mod+Right focus right
+    bindsym $mod+Shift+q kill
+
+    # Latest-photo window takes ~35 % of the width
+    for_window [title="PhotoStandLatest"] resize set width 35 ppt
+
+    exec_always --no-startup-id ${pkgs.xset}/bin/xset s off -dpms s noblank
+    exec --no-startup-id ${pkgs.unclutter-xfixes}/bin/unclutter --timeout 3
+    exec --no-startup-id ${s.stand-launch-frontend}/bin/stand-launch-frontend
+    exec --no-startup-id ${pkgs.runtimeShell} -c 'until [ -f /run/photostand/latest.jpg ]; do sleep 1; done; sleep 3; exec ${pkgs.feh}/bin/feh --reload 1 --scale-down --auto-zoom --borderless --title PhotoStandLatest -B black /run/photostand/latest.jpg'
+    exec --no-startup-id ${s.stand-layout}/bin/stand-layout
+
+    bar {
+      position bottom
+      status_command ${s.stand-status-bar}/bin/stand-status-bar
+    }
+  '';
+in
+{
+  services.xserver = {
+    enable = true;
+    windowManager.i3 = {
+      enable = true;
+      configFile = i3Config;
+    };
+    displayManager.lightdm = {
+      enable = true;
+      # Greeterless kiosk mode: never show a login screen asking for a password;
+      # LightDM goes straight into i3 as 'stand' (and systemd restarts it on exit).
+      greeter.enable = false;
+    };
+  };
+
+  services.displayManager = {
+    defaultSession = "none+i3";
+    autoLogin = {
+      enable = true;
+      user = "stand";
+    };
+  };
+
+  fonts.packages = [ pkgs.dejavu_fonts ];
+
+  environment.etc."photostand/wait.html".source = waitPage;
+
+  environment.systemPackages = [
+    pkgs.xterm
+    s.stand-launch-frontend
+    s.stand-layout
+    s.stand-status-bar
+  ];
+}

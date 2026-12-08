@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Mirrors the newest photo (watermarked, from the JobSvc API) to $LATEST_FILE via atomic rename.
+latest="${LATEST_FILE:-/run/photostand/latest.jpg}"
+api="${API_URL:-http://localhost/api/photos?limit=1}"
+interval="${POLL_SECONDS:-2}"
+last_key=""
+
+mkdir -p "$(dirname "$latest")"
+
+if [ ! -f "$latest" ]; then
+  tmp="$latest.tmp.jpg"
+  magick -size 1280x720 xc:'#111111' -gravity center -fill white -pointsize 44 \
+    -annotate 0 "Photo Stand Éphémère\nEn attente de la prochaine photo…" "$tmp" 2>/dev/null \
+    || magick -size 1280x720 xc:'#111111' "$tmp"
+  mv -f "$tmp" "$latest"
+fi
+
+while true; do
+  if json="$(curl -fsS --max-time 5 "$api" 2>/dev/null)"; then
+    key="$(jq -r '.photos[0].key // empty' <<<"$json")"
+    url="$(jq -r '.photos[0].url // empty' <<<"$json")"
+    if [ -n "$key" ] && [ -n "$url" ] && [ "$key" != "$last_key" ]; then
+      tmp="$latest.tmp.jpg"
+      if curl -fsS --max-time 15 -o "$tmp" "$url" && [ -s "$tmp" ]; then
+        mv -f "$tmp" "$latest"
+        last_key="$key"
+        echo "[latest-photo] now showing $key"
+      else
+        rm -f "$tmp"
+      fi
+    fi
+  fi
+  sleep "$interval"
+done

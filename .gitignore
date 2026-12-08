@@ -1,0 +1,11 @@
+result*
+/build
+dist/
+generated/
+offline/
+*.iso
+*.tar.zst
+*.tar.zst.sha256
+*.qcow2
+.direnv/
+.env
