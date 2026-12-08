@@ -26,8 +26,9 @@ let
     focus_follows_mouse no
 
     # Operator shortcuts
-    bindsym $mod+Return exec ${pkgs.xterm}/bin/xterm
-    bindsym $mod+Shift+m exec ${pkgs.xterm}/bin/xterm -e sudo stand-provision menu
+    bindsym $mod+Return exec ${pkgs.alacritty}/bin/alacritty
+    bindsym $mod+d exec --no-startup-id ${pkgs.rofi}/bin/rofi -show drun -modi drun,run
+    bindsym $mod+Shift+m exec ${pkgs.alacritty}/bin/alacritty -e sudo stand-provision menu
     bindsym $mod+Shift+t exec sudo systemctl restart photostand-tether
     bindsym $mod+Shift+f exec ${s.stand-launch-frontend}/bin/stand-launch-frontend --restart
     bindsym $mod+f fullscreen toggle
@@ -78,7 +79,8 @@ in
   environment.etc."photostand/wait.html".source = waitPage;
 
   environment.systemPackages = [
-    pkgs.xterm
+    pkgs.alacritty
+    pkgs.rofi
     s.stand-launch-frontend
     s.stand-layout
     s.stand-status-bar
