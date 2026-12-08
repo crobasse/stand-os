@@ -6,19 +6,22 @@
 #   STAND-DATA (ext4,  rest)    -> /var/lib/photostand    photos, DB, secrets, docker, print-vm (preserved)
 # Partitioning is done by `stand-provision install` (see scripts/stand-provision.sh).
 {
-  fileSystems."/" = {
-    device = "/dev/disk/by-label/STAND-OS";
-    fsType = "ext4";
-  };
-  fileSystems."/boot" = {
-    device = "/dev/disk/by-label/STAND-ESP";
-    fsType = "vfat";
-    options = [ "umask=0077" ];
-  };
-  fileSystems.${config.stand.dataDir} = {
-    device = "/dev/disk/by-label/STAND-DATA";
-    fsType = "ext4";
-    options = [ "noatime" "nofail" ];
+  fileSystems = {
+    "/" = {
+      device = "/dev/disk/by-label/STAND-OS";
+      fsType = "ext4";
+    };
+    "/boot" = {
+      device = "/dev/disk/by-label/STAND-ESP";
+      fsType = "vfat";
+      options = [ "umask=0077" ];
+    };
+  } // lib.optionalAttrs config.stand.separateDataPartition {
+    ${config.stand.dataDir} = {
+      device = "/dev/disk/by-label/STAND-DATA";
+      fsType = "ext4";
+      options = [ "noatime" "nofail" ];
+    };
   };
 
   boot.loader = {

@@ -24,6 +24,14 @@ in
       default = "/var/lib/photostand";
       description = "Persistent data partition (STAND-DATA): env, captures, docker data-root.";
     };
+    separateDataPartition = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = ''
+        Whether dataDir is mounted from a dedicated STAND-DATA partition.
+        Set to false for dual-boot / 2-partition installs where dataDir lives on '/'.
+      '';
+    };
     sshAuthorizedKeys = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];

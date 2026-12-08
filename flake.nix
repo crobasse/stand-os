@@ -32,6 +32,10 @@
       ] ++ extraModules);
 
       standInstalled = mkSystem [ ./modules/disks.nix ];
+      standDualboot = mkSystem [
+        ./modules/disks.nix
+        { stand.separateDataPartition = false; }
+      ];
       standLiveIso = mkLiveIso [ ];
       standLiveIsoDirect = mkLiveIso [
         {
@@ -60,6 +64,8 @@
       nixosConfigurations = {
         # Installed on the physical disk (systemd-boot, native rollback)
         stand = standInstalled;
+        # Dual-boot / 2-partition install (STAND-ESP + STAND-OS only, data on '/')
+        stand-dualboot = standDualboot;
         # Boot media: USB ISO (interactive menu + GRUB entries) and PXE netboot
         stand-live-iso = standLiveIso;
         stand-live-iso-direct = standLiveIsoDirect;
@@ -98,6 +104,7 @@
         eval-configs = pkgs.runCommand "stand-os-eval-configs" { } ''
           {
             echo ${discard standInstalled.config.system.build.toplevel.drvPath}
+            echo ${discard standDualboot.config.system.build.toplevel.drvPath}
             echo ${discard standLiveIso.config.system.build.toplevel.drvPath}
             echo ${discard standLiveIsoDirect.config.system.build.toplevel.drvPath}
             echo ${discard standLiveIsoSecondary.config.system.build.toplevel.drvPath}

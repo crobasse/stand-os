@@ -38,8 +38,13 @@ in
     };
   };
 
-  # data-root must be mounted before Docker starts.
-  systemd.services.docker.unitConfig.RequiresMountsFor = cfg.dataDir;
+  systemd.tmpfiles.rules = [
+    "d ${cfg.dataDir} 0755 root root -"
+  ];
+
+  # data-root must be mounted before Docker starts (when on a separate STAND-DATA partition).
+  systemd.services.docker.unitConfig.RequiresMountsFor =
+    lib.mkIf cfg.separateDataPartition cfg.dataDir;
 
   environment.systemPackages = [
     s.stand-provision
@@ -60,7 +65,7 @@ in
       COMPOSE_PROJECT_NAME = "photostand";
       EFFECTIVE_ENV = effectiveEnv;
     };
-    unitConfig.RequiresMountsFor = cfg.dataDir;
+    unitConfig.RequiresMountsFor = lib.mkIf cfg.separateDataPartition cfg.dataDir;
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
