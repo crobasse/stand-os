@@ -43,4 +43,8 @@ in
   stand-live-data = mk "stand-live-data" (with pkgs; [
     coreutils util-linux
   ]);
+
+  stand-tether = mk "stand-tether" (with pkgs; [
+    coreutils gnugrep gphoto2
+  ]);
 }
