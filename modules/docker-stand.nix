@@ -102,7 +102,10 @@ in
       ExecStart = pkgs.writeShellScript "photostand-tether" ''
         # CAPTURE_DIR must follow STAND_ID if stand-os.conf or live cmdline overrides it
         export CAPTURE_DIR="${cfg.dataDir}/capture/$STAND_ID"
-        exec ${cfg.dataDir}/runtime/infra/scripts/tether-linux.sh
+        # Canon EOS: capturing to internal RAM freezes the body in BUSY.
+        # Store on the memory card (also keeps a backup copy) - ignored by bodies without it.
+        gphoto2 --set-config capturetarget=1 >/dev/null 2>&1 || true
+        exec ${cfg.dataDir}/runtime/infra/scripts/tether-linux.sh --keep
       '';
       # gphoto2 --capture-tethered cleanly closes the PTP session on SIGINT (not SIGTERM),
       # preventing 90s hangs on nixos-rebuild switch and avoiding cameras stuck in BUSY mode.
