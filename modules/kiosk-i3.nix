@@ -20,6 +20,7 @@ let
   i3Config = pkgs.writeText "stand-i3.conf" ''
     set $mod Mod4
     font pango:monospace 9
+    floating_modifier $mod
     default_border none
     default_floating_border none
     hide_edge_borders both
@@ -32,9 +33,76 @@ let
     bindsym $mod+Shift+t exec sudo systemctl restart photostand-tether
     bindsym $mod+Shift+f exec ${s.stand-launch-frontend}/bin/stand-launch-frontend --restart
     bindsym $mod+f fullscreen toggle
-    bindsym $mod+Left focus left
-    bindsym $mod+Right focus right
     bindsym $mod+Shift+q kill
+
+    # Focus & move windows
+    bindsym $mod+Left focus left
+    bindsym $mod+Down focus down
+    bindsym $mod+Up focus up
+    bindsym $mod+Right focus right
+    bindsym $mod+Shift+Left move left
+    bindsym $mod+Shift+Down move down
+    bindsym $mod+Shift+Up move up
+    bindsym $mod+Shift+Right move right
+
+    # Splits, layouts & floating
+    bindsym $mod+h split h
+    bindsym $mod+v split v
+    bindsym $mod+s layout stacking
+    bindsym $mod+w layout tabbed
+    bindsym $mod+e layout toggle split
+    bindsym $mod+Shift+space floating toggle
+    bindsym $mod+space focus mode_toggle
+
+    # Workspaces (bindcode 10..19 = top number row on both AZERTY and QWERTY)
+    set $ws1 "1"
+    set $ws2 "2"
+    set $ws3 "3"
+    set $ws4 "4"
+    set $ws5 "5"
+    set $ws6 "6"
+    set $ws7 "7"
+    set $ws8 "8"
+    set $ws9 "9"
+    set $ws10 "10"
+
+    bindcode $mod+10 workspace number $ws1
+    bindcode $mod+11 workspace number $ws2
+    bindcode $mod+12 workspace number $ws3
+    bindcode $mod+13 workspace number $ws4
+    bindcode $mod+14 workspace number $ws5
+    bindcode $mod+15 workspace number $ws6
+    bindcode $mod+16 workspace number $ws7
+    bindcode $mod+17 workspace number $ws8
+    bindcode $mod+18 workspace number $ws9
+    bindcode $mod+19 workspace number $ws10
+
+    bindcode $mod+Shift+10 move container to workspace number $ws1
+    bindcode $mod+Shift+11 move container to workspace number $ws2
+    bindcode $mod+Shift+12 move container to workspace number $ws3
+    bindcode $mod+Shift+13 move container to workspace number $ws4
+    bindcode $mod+Shift+14 move container to workspace number $ws5
+    bindcode $mod+Shift+15 move container to workspace number $ws6
+    bindcode $mod+Shift+16 move container to workspace number $ws7
+    bindcode $mod+Shift+17 move container to workspace number $ws8
+    bindcode $mod+Shift+18 move container to workspace number $ws9
+    bindcode $mod+Shift+19 move container to workspace number $ws10
+
+    # Reload / restart i3
+    bindsym $mod+Shift+c reload
+    bindsym $mod+Shift+r restart
+
+    # Resize mode
+    mode "resize" {
+      bindsym Left resize shrink width 10 px or 10 ppt
+      bindsym Down resize grow height 10 px or 10 ppt
+      bindsym Up resize shrink height 10 px or 10 ppt
+      bindsym Right resize grow width 10 px or 10 ppt
+      bindsym Return mode "default"
+      bindsym Escape mode "default"
+      bindsym $mod+r mode "default"
+    }
+    bindsym $mod+r mode "resize"
 
     # Latest-photo window takes ~35 % of the width
     for_window [title="PhotoStandLatest"] resize set width 35 ppt

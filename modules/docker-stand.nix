@@ -90,6 +90,7 @@ in
     environment = {
       STAND_ID = cfg.standId;
     };
+    unitConfig.StartLimitIntervalSec = 0;
     serviceConfig = {
       User = "stand";
       Group = "users";
@@ -103,6 +104,11 @@ in
         export CAPTURE_DIR="${cfg.dataDir}/capture/$STAND_ID"
         exec ${cfg.dataDir}/runtime/infra/scripts/tether-linux.sh
       '';
+      # gphoto2 --capture-tethered cleanly closes the PTP session on SIGINT (not SIGTERM),
+      # preventing 90s hangs on nixos-rebuild switch and avoiding cameras stuck in BUSY mode.
+      KillSignal = "SIGINT";
+      TimeoutStopSec = 5;
+      SuccessExitStatus = [ 0 130 ];
       Restart = "always";
       RestartSec = 3;
     };
