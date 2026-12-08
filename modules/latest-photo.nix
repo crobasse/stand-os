@@ -16,6 +16,7 @@ in
     environment = {
       LATEST_FILE = "/run/photostand/latest.jpg";
       API_URL = "http://localhost/api/photos?limit=1";
+      PLACEHOLDER_FONT = "${pkgs.dejavu_fonts}/share/fonts/truetype/DejaVuSans.ttf";
     };
     serviceConfig = {
       User = "stand";

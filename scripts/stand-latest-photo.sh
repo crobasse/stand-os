@@ -9,7 +9,11 @@ mkdir -p "$(dirname "$latest")"
 
 if [ ! -f "$latest" ]; then
   tmp="$latest.tmp.jpg"
-  magick -size 1280x720 xc:'#111111' -gravity center -fill white -pointsize 44 \
+  font_args=()
+  if [ -n "${PLACEHOLDER_FONT:-}" ] && [ -f "$PLACEHOLDER_FONT" ]; then
+    font_args=(-font "$PLACEHOLDER_FONT")
+  fi
+  magick -size 1280x720 xc:'#111111' "${font_args[@]}" -gravity center -fill white -pointsize 44 \
     -annotate 0 "Photo Stand Éphémère\nEn attente de la prochaine photo…" "$tmp" 2>/dev/null \
     || magick -size 1280x720 xc:'#111111' "$tmp"
   mv -f "$tmp" "$latest"
