@@ -75,5 +75,6 @@ pkgs.testers.runNixOSTest {
     live.succeed("grep -qx 'COMPOSE_PROFILES=secondary' /run/photostand-effective.env")
     live.succeed("grep -qx 'STAND_ID=stand-b' /run/photostand-effective.env")
     live.succeed("test -d /var/lib/photostand/capture/stand-b/watch")
+    live.succeed("test -L /var/lib/photostand/runtime/infra/volumes/capture")
   '';
 }

@@ -73,6 +73,11 @@ ln -sfn "$data/env/.env" "$runtime/infra/.env"
 mkdir -p "$data/capture/$stand_id/watch" "$data/capture/$stand_id/processed" "$data/capture/$stand_id/failed"
 chown -R "$puid:$puid" "$data/capture"
 mkdir -p "$runtime/infra/volumes"
+# init-env.sh creates $runtime/infra/volumes/capture as a real directory on first boot;
+# remove it before symlinking so `ln -sfn` does not nest `capture/capture`.
+if [ -d "$runtime/infra/volumes/capture" ] && [ ! -L "$runtime/infra/volumes/capture" ]; then
+  rm -rf "$runtime/infra/volumes/capture"
+fi
 ln -sfn "$data/capture" "$runtime/infra/volumes/capture"
 
 # 4. Optional overrides kept on the data partition (printer drivers, custom logos).
