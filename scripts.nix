@@ -45,6 +45,6 @@ in
   ]);
 
   stand-tether = mk "stand-tether" (with pkgs; [
-    coreutils gnugrep gphoto2
+    coreutils gnugrep gnused gphoto2
   ]);
 }

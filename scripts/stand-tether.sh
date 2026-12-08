@@ -26,21 +26,44 @@ EOF
 chmod 0755 "$hook_script"
 
 echo "[tether] Détection des appareils USB PTP (gphoto2 --auto-detect) :"
-gphoto2 --auto-detect
+detect="$(gphoto2 --auto-detect 2>/dev/null || true)"
+printf '%s\n' "$detect"
+
+camera_line="$(grep -m1 'usb:' <<<"$detect" || true)"
+if [ -z "$camera_line" ]; then
+  echo "[tether] Aucun appareil détecté, nouvelle tentative dans 3 s..."
+  exit 0
+fi
+
+# Cache supported Canon EOS options per camera model so reconnects open only ONE PTP
+# session instead of probing --list-config + reopening immediately (which destabilizes
+# Canon EOS R6m2 USB SuperSpeed Plus links).
+model_key="$(printf '%s' "${camera_line%%usb:*}" | tr -cs '[:alnum:]' '_' | sed 's/^_//; s/_$//')"
+cache_file="/tmp/stand-tether-opts-${model_key:-camera}"
 
 extra_args=()
-cfg_list="$(gphoto2 --list-config 2>/dev/null || true)"
-if [ -n "$cfg_list" ]; then
-  if grep -qE '/capturetarget$' <<<"$cfg_list"; then
-    extra_args+=(--set-config capturetarget=0)
+if [ -f "$cache_file" ]; then
+  while IFS= read -r opt; do
+    [ -n "$opt" ] && extra_args+=(--set-config "$opt")
+  done <"$cache_file"
+else
+  cfg_list="$(gphoto2 --list-config 2>/dev/null || true)"
+  if [ -n "$cfg_list" ]; then
+    : >"$cache_file"
+    if grep -qE '/capturetarget$' <<<"$cfg_list"; then
+      extra_args+=(--set-config capturetarget=0)
+      printf '%s\n' "capturetarget=0" >>"$cache_file"
+    fi
+    if grep -qE '/disablemodedial$' <<<"$cfg_list"; then
+      extra_args+=(--set-config disablemodedial=0)
+      printf '%s\n' "disablemodedial=0" >>"$cache_file"
+    fi
+    if grep -qE '/uilock$' <<<"$cfg_list"; then
+      extra_args+=(--set-config uilock=0)
+      printf '%s\n' "uilock=0" >>"$cache_file"
+    fi
+    sleep 1
   fi
-  if grep -qE '/disablemodedial$' <<<"$cfg_list"; then
-    extra_args+=(--set-config disablemodedial=0)
-  fi
-  if grep -qE '/uilock$' <<<"$cfg_list"; then
-    extra_args+=(--set-config uilock=0)
-  fi
-  sleep 0.5
 fi
 
 echo "[tether] Écoute USB active -> $watch_dir (options : ${extra_args[*]:-aucune})"

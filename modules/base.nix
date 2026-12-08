@@ -119,13 +119,19 @@ in
     # --- USB: cameras (PTP) and DX100 printer accessible to plugdev -----------
     services.udev.extraRules = ''
       # PTP / still-image class cameras (usually claimed by gvfs on desktops; not installed here)
-      SUBSYSTEM=="usb", ENV{ID_USB_INTERFACES}=="*:060101:*", GROUP="plugdev", MODE="0664", TAG+="uaccess"
+      SUBSYSTEM=="usb", ENV{ID_USB_INTERFACES}=="*:060101:*", GROUP="plugdev", MODE="0664", TAG+="uaccess", ATTR{power/control}="on"
       # Fujifilm DX100 printer (passed through to the print-vm)
       SUBSYSTEM=="usb", ATTR{idVendor}=="04cb", ATTR{idProduct}=="5007", GROUP="plugdev", MODE="0664"
     '';
 
-    # --- Kernel: KVM + modules for the virtual USB camera test ----------------
+    # --- Kernel: KVM + USB stability for high-speed tethered cameras ----------
     boot.kernelModules = [ "kvm-intel" "kvm-amd" "tun" ];
+    boot.kernelParams = [
+      # Prevent USB runtime PM from suspending tethered cameras / parent hubs
+      "usbcore.autosuspend=-1"
+      # Larger usbfs DMA buffer (default 16 MiB) for USB 3 burst transfers
+      "usbcore.usbfs_memory_mb=256"
+    ];
     boot.extraModulePackages = [ ];
     hardware.enableRedistributableFirmware = true;
     boot.zfs.forceImportRoot = false;
