@@ -12,8 +12,9 @@ let
 in
 {
   stand-provision = mk "stand-provision" (with pkgs; [
-    coreutils util-linux gnugrep gawk gnused findutils curl e2fsprogs dosfstools
-    gptfdisk parted nixos-install-tools systemd zstd networkmanager
+    bashInteractive coreutils util-linux gnugrep gawk gnused findutils curl
+    e2fsprogs dosfstools gptfdisk parted nix nixos-install-tools git systemd
+    zstd networkmanager
   ]);
 
   stand-preload-images = mk "stand-preload-images" (with pkgs; [

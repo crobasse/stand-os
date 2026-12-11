@@ -88,6 +88,12 @@ in
         STAND_DEFAULT_PROFILE = cfg.profile;
         STAND_DEFAULT_ID = cfg.standId;
       };
+      path = [
+        config.nix.package
+        pkgs.bashInteractive
+        pkgs.git
+        "/run/current-system/sw"
+      ];
       serviceConfig = {
         ExecStart = "${s.stand-provision}/bin/stand-provision boot";
         StandardInput = "tty-force";
