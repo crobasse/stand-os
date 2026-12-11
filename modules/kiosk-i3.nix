@@ -105,9 +105,11 @@ let
     }
     bindsym $mod+r mode "resize"
 
+    # Frontend always opens on workspace 1 (primary screen)
+    assign [instance="etc_photostand_wait.html"] workspace number 1
     # Preview window (only launched by stand-layout when 2+ screens are connected)
-    assign [title="PhotoStandLatest"] workspace number 2
-    for_window [title="PhotoStandLatest"] fullscreen enable
+    assign [class="feh" title="PhotoStandLatest"] workspace number 2
+    for_window [class="feh" title="PhotoStandLatest"] fullscreen enable
 
     exec_always --no-startup-id ${pkgs.xset}/bin/xset s off -dpms s noblank
     exec --no-startup-id ${pkgs.unclutter-xfixes}/bin/unclutter --timeout 3

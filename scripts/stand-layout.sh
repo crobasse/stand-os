@@ -30,13 +30,16 @@ place_windows() {
   local primary_out="$1"
   local secondary_out="$2"
 
+  i3-msg '[instance="etc_photostand_wait.html"] move container to workspace number 1' >/dev/null 2>&1 || true
   i3-msg "workspace number 1; move workspace to output $primary_out" >/dev/null 2>&1 || true
 
-  # Wait briefly for feh to map its X11 window before moving workspace 2 to screen 2
-  # (i3 destroys an empty workspace if we switch back to workspace 1 before feh arrives).
+  # Wait briefly for feh to actually appear in the i3 tree before moving workspace 2
+  # (i3 destroys an empty workspace if we switch back to workspace 1 before feh maps,
+  # and criteria commands return success:true even when 0 windows match).
   for _ in 1 2 3 4 5 6 7 8 9 10; do
-    if i3-msg '[title="PhotoStandLatest"] move container to workspace number 2' 2>/dev/null | grep -q '"success":true'; then
-      i3-msg "workspace number 2; move workspace to output $secondary_out; [title=\"PhotoStandLatest\"] fullscreen enable; workspace number 1" >/dev/null 2>&1 || true
+    if i3-msg -t get_tree 2>/dev/null | grep -q '"PhotoStandLatest"'; then
+      i3-msg '[class="feh" title="PhotoStandLatest"] move container to workspace number 2' >/dev/null 2>&1 || true
+      i3-msg "workspace number 2; move workspace to output $secondary_out; [class=\"feh\" title=\"PhotoStandLatest\"] fullscreen enable; workspace number 1" >/dev/null 2>&1 || true
       preview_placed=1
       return 0
     fi
