@@ -11,6 +11,9 @@
   isoImage.configurationName = lib.mkDefault "(Menu interactif)";
   # Full offline install: embed the installed system closure on the ISO.
   isoImage.storeContents = [ self.nixosConfigurations.stand.config.system.build.toplevel ];
+  systemd.tmpfiles.rules = [
+    "L+ /opt/stand-os-system - - - - ${self.nixosConfigurations.stand.config.system.build.toplevel}"
+  ];
 
   # Direct boot entries in GRUB (UEFI) and ISOLINUX (BIOS) menus on the ISO.
   # Each specialisation shares the same kernel/initrd/store (negligible extra ISO size).
