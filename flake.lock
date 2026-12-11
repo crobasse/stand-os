@@ -25,11 +25,11 @@
     "stand-monorepo": {
       "flake": false,
       "locked": {
-        "lastModified": 1797021119,
-        "narHash": "sha256-J0AuwBtYDEar4AM9vqpGcHdowDgsSkhDnJkESL2wc4U=",
+        "lastModified": 1797027544,
+        "narHash": "sha256-msycKSVMudJxWc6R+tQjXg5bi+lTOj315KXyHKcNS0E=",
         "owner": "crobasse",
         "repo": "stand-monorepo",
-        "rev": "231479643baed184e9b2b2fcd8d31d7e188e0185",
+        "rev": "d777009d6ba880d091b858c8a2ef542c23584307",
         "type": "github"
       },
       "original": {
