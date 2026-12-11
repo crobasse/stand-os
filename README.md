@@ -8,7 +8,7 @@ OS du PC physique du Photo Stand : **NixOS + i3** en kiosque (frontend + derniè
 - Console de secours (`Ctrl+Alt+F2`) : mot de passe local vide par défaut (Entrée) ou personnalisable via `stand.hashedPassword` ; **SSH reste strictement par clé** (`stand.sshAuthorizedKeys`, authentification par mot de passe désactivée).
 - Services : `photostand` (docker compose du [stand-monorepo](https://github.com/crobasse/stand-monorepo) épinglé par `flake.lock`), `photostand-tether` (gphoto2, redémarre tout seul quand l'appareil est rebranché), `photostand-latest` (alimente la fenêtre « dernière photo » via `/api/photos?limit=1&quality=full`, rendu haute qualité watermarké identique à l'impression).
 - Barre d'état : IP, conteneurs sains, appareil photo (détection USB passive), espace disque, mode (`INSTALLÉ` / `LIVE`) et profil actif.
-- Raccourcis (`Mod` = touche Windows) : `Mod+Entrée` terminal (Alacritty) · `Mod+d` lanceur (Rofi) · `Mod+1..0` / `Mod+Shift+1..0` bureaux i3 (AZERTY/QWERTY) · `Mod+Shift+M` assistant `stand-provision` · `Mod+Shift+T` relance le tethering · `Mod+Shift+F` recharge le frontend · `Mod+f` plein écran.
+- Raccourcis (`Mod` = touche Windows) : `Mod+Entrée` terminal (Alacritty) · `Mod+d` lanceur (Rofi) · `Mod+1..0` / `Mod+Shift+1..0` bureaux i3 (AZERTY/QWERTY) · `Mod+Shift+W` Wi-Fi (`nmtui`, + icône Wi-Fi `nm-applet` dans la barre) · `Mod+Shift+M` assistant `stand-provision` · `Mod+Shift+T` relance le tethering · `Mod+Shift+F` recharge le frontend · `Mod+f` plein écran.
 
 ## Configurer le mode de l'ISO générée
 

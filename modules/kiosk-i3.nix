@@ -30,6 +30,7 @@ let
     bindsym $mod+Return exec ${pkgs.alacritty}/bin/alacritty
     bindsym $mod+d exec --no-startup-id ${pkgs.rofi}/bin/rofi -show drun
     bindsym $mod+Shift+m exec ${pkgs.alacritty}/bin/alacritty -e sudo stand-provision menu
+    bindsym $mod+Shift+w exec ${pkgs.alacritty}/bin/alacritty -e ${pkgs.networkmanager}/bin/nmtui
     bindsym $mod+Shift+t exec sudo systemctl restart photostand-tether
     bindsym $mod+Shift+f exec ${s.stand-launch-frontend}/bin/stand-launch-frontend --restart
     bindsym $mod+f fullscreen toggle
@@ -110,11 +111,13 @@ let
 
     exec_always --no-startup-id ${pkgs.xset}/bin/xset s off -dpms s noblank
     exec --no-startup-id ${pkgs.unclutter-xfixes}/bin/unclutter --timeout 3
+    exec --no-startup-id ${pkgs.networkmanagerapplet}/bin/nm-applet
     exec --no-startup-id ${s.stand-launch-frontend}/bin/stand-launch-frontend
     exec --no-startup-id ${s.stand-layout}/bin/stand-layout
 
     bar {
       position bottom
+      tray_output primary
       status_command ${s.stand-status-bar}/bin/stand-status-bar
     }
   '';
@@ -141,6 +144,8 @@ in
       user = "stand";
     };
   };
+
+  programs.nm-applet.enable = true;
 
   fonts.packages = [ pkgs.dejavu_fonts ];
 

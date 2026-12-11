@@ -63,7 +63,10 @@ in
 
     # --- Network -------------------------------------------------------------
     networking.hostName = lib.mkDefault "photostand";
-    networking.networkmanager.enable = true;
+    networking.networkmanager = {
+      enable = true;
+      wifi.powersave = false;
+    };
     services.avahi = {
       enable = true;
       nssmdns4 = true;
@@ -114,6 +117,7 @@ in
       vim
       htop
       rsync
+      iw
     ];
 
     # --- USB: cameras (PTP) and DX100 printer accessible to plugdev -----------
@@ -134,6 +138,8 @@ in
       # Disable USB 3 Link Power Management (U1/U2) on Canon EOS R6 / R6 Mark II
       # and VIA Labs VL822 10G hub (2109:0822)
       "usbcore.quirks=04a9:330b:k,04a9:32f5:k,2109:0822:k"
+      # Wi-Fi regulatory domain (France) for full 2.4/5 GHz channel support
+      "cfg80211.ieee80211_regdom=FR"
     ];
     boot.extraModulePackages = [ ];
     hardware.enableRedistributableFirmware = true;

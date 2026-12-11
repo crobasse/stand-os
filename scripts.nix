@@ -13,7 +13,7 @@ in
 {
   stand-provision = mk "stand-provision" (with pkgs; [
     coreutils util-linux gnugrep gawk gnused findutils curl e2fsprogs dosfstools
-    gptfdisk parted nixos-install-tools systemd zstd
+    gptfdisk parted nixos-install-tools systemd zstd networkmanager
   ]);
 
   stand-preload-images = mk "stand-preload-images" (with pkgs; [

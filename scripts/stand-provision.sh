@@ -333,6 +333,7 @@ cmd_menu() {
     echo "4) Revenir à la version précédente (rollback)"
     echo "5) Shell de secours"
     echo "6) Redémarrer"
+    echo "7) Configurer le Wi-Fi / réseau (nmtui)"
     local c
     read -r -p "Choix : " c
     case "$c" in
@@ -342,6 +343,7 @@ cmd_menu() {
       4) cmd_rollback || true ;;
       5) bash -l || true ;;
       6) systemctl reboot ;;
+      7) nmtui || true ;;
       *) err "Choix invalide" ;;
     esac
   done
