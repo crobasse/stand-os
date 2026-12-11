@@ -36,6 +36,10 @@ in
     coreutils gawk gnugrep xrandr i3 feh procps
   ]);
 
+  stand-toggle-preview = mk "stand-toggle-preview" (with pkgs; [
+    coreutils gawk gnugrep xrandr i3 feh procps
+  ]);
+
   stand-status-bar = mk "stand-status-bar" (with pkgs; [
     coreutils gawk gnugrep iproute2 docker
   ]);

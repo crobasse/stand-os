@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
-# Manages single vs dual-screen layout (supports hotplug):
-# - 1 screen  : frontend only on workspace 1 (no preview window)
+# Manages single vs dual-screen layout (supports hotplug and manual preview toggle):
+# - 1 screen  : frontend on workspace 1 (preview hidden by default, toggleable via
+#               stand-toggle-preview / Mod+Shift+p)
 # - 2+ screens: frontend on screen 1 (workspace 1), HQ latest photo preview
 #               fullscreen on screen 2 (workspace 2)
 
 latest="${LATEST_FILE:-/run/photostand/latest.jpg}"
+state_dir="${XDG_RUNTIME_DIR:-/tmp}"
+manual_flag="$state_dir/stand-preview-manual"
+hidden_flag="$state_dir/stand-preview-hidden"
 prev_state=""
 preview_placed=0
 
@@ -21,7 +25,7 @@ stop_preview() {
 
 start_preview() {
   if ! is_preview_running && [ -f "$latest" ]; then
-    feh --reload 1 --scale-down --auto-zoom --borderless --title PhotoStandLatest -B black "$latest" >/dev/null 2>&1 &
+    feh --reload 1 --scale-down --auto-zoom --borderless --title PhotoStandLatest -B black "$latest" </dev/null >/dev/null 2>&1 &
     preview_placed=0
   fi
 }
@@ -72,24 +76,41 @@ while true; do
 
     if [ -n "$secondary_out" ]; then
       if [ "$state" != "$prev_state" ]; then
+        rm -f "$manual_flag" "$hidden_flag"
         xrandr --output "$primary_out" --auto --primary --output "$secondary_out" --auto --right-of "$primary_out" || true
         sleep 1
         prev_state="$state"
         preview_placed=0
       fi
 
-      start_preview
+      if [ -f "$hidden_flag" ]; then
+        stop_preview
+      else
+        if ! is_preview_running; then
+          preview_placed=0
+        fi
+        start_preview
 
-      if [ "$preview_placed" -eq 0 ] && is_preview_running; then
-        place_windows "$primary_out" "$secondary_out" || true
+        if [ "$preview_placed" -eq 0 ] && is_preview_running; then
+          place_windows "$primary_out" "$secondary_out" || true
+        fi
       fi
     fi
   else
     if [ "$state" != "$prev_state" ]; then
+      rm -f "$manual_flag" "$hidden_flag"
       xrandr --auto || true
       prev_state="$state"
+      stop_preview
+      i3-msg 'workspace number 1' >/dev/null 2>&1 || true
+    elif [ -f "$manual_flag" ]; then
+      # User toggled preview ON manually on 1 screen; clean up stale flag if they closed feh (e.g. with q)
+      if ! is_preview_running; then
+        rm -f "$manual_flag"
+      fi
+    else
+      stop_preview
     fi
-    stop_preview
   fi
 
   sleep 3

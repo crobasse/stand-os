@@ -33,6 +33,7 @@ let
     bindsym $mod+Shift+w exec ${pkgs.alacritty}/bin/alacritty -e ${pkgs.networkmanager}/bin/nmtui
     bindsym $mod+Shift+t exec sudo systemctl restart photostand-tether
     bindsym $mod+Shift+f exec ${s.stand-launch-frontend}/bin/stand-launch-frontend --restart
+    bindsym $mod+Shift+p exec --no-startup-id ${s.stand-toggle-preview}/bin/stand-toggle-preview
     bindsym $mod+f fullscreen toggle
     bindsym $mod+Shift+q kill
 
@@ -107,7 +108,7 @@ let
 
     # Frontend always opens on workspace 1 (primary screen)
     assign [instance="etc_photostand_wait.html"] workspace number 1
-    # Preview window (only launched by stand-layout when 2+ screens are connected)
+    # Preview window (auto on 2+ screens, or toggled via Mod+Shift+p / stand-toggle-preview)
     assign [class="feh" title="PhotoStandLatest"] workspace number 2
     for_window [class="feh" title="PhotoStandLatest"] fullscreen enable
 
@@ -158,6 +159,7 @@ in
     pkgs.rofi
     s.stand-launch-frontend
     s.stand-layout
+    s.stand-toggle-preview
     s.stand-status-bar
   ];
 }
