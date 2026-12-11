@@ -70,7 +70,7 @@ echo "[tether] Écoute USB active -> $watch_dir (options : ${extra_args[*]:-aucu
 
 # gphoto2 creates a temporary file (tmpfileXXXXXX) in the current working directory
 # before renaming to --filename; systemd defaults cwd to '/' (unwritable for 'stand').
-cd "$staging_dir"
+cd "$staging_dir" || exit 1
 export TMPDIR="$staging_dir"
 
 exec gphoto2 \
