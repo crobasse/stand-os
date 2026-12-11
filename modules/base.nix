@@ -128,7 +128,8 @@ in
       SUBSYSTEM=="usb", ATTR{idVendor}=="04cb", ATTR{idProduct}=="5007", GROUP="plugdev", MODE="0664"
     '';
 
-    # --- Kernel: KVM + USB stability for high-speed tethered cameras ----------
+    # --- Kernel: latest mainline (7.3+, required for MediaTek MT7902 Wi-Fi) ---
+    boot.kernelPackages = pkgs.linuxPackages_latest;
     boot.kernelModules = [ "kvm-intel" "kvm-amd" "tun" ];
     boot.kernelParams = [
       # Prevent USB runtime PM from suspending tethered cameras / parent hubs
@@ -143,6 +144,9 @@ in
     ];
     boot.extraModulePackages = [ ];
     hardware.enableRedistributableFirmware = true;
+    # Stand uses ext4/vfat only; disable ZFS (pulled in by installation-cd-base.nix)
+    # so linuxPackages_latest (7.3+) evaluates cleanly for all ISO/netboot targets.
+    boot.supportedFilesystems.zfs = lib.mkForce false;
     boot.zfs.forceImportRoot = false;
 
     # Disable sleep: the stand must stay awake.
