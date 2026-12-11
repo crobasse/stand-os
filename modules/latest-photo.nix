@@ -15,7 +15,7 @@ in
     after = [ "systemd-tmpfiles-setup.service" ];
     environment = {
       LATEST_FILE = "/run/photostand/latest.jpg";
-      API_URL = "http://localhost/api/photos?limit=1";
+      API_URL = "http://localhost/api/photos?limit=1&quality=full";
       PLACEHOLDER_FONT = "${pkgs.dejavu_fonts}/share/fonts/truetype/DejaVuSans.ttf";
     };
     serviceConfig = {

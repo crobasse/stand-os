@@ -1,9 +1,93 @@
 #!/usr/bin/env bash
-# With 2+ screens: the latest-photo window goes fullscreen on the 2nd screen.
-sleep 6
-mapfile -t outs < <(xrandr --query | awk '/ connected/ {print $1}')
-if [ "${#outs[@]}" -ge 2 ]; then
-  i3-msg "workspace 2 output ${outs[1]}" >/dev/null
-  i3-msg '[title="PhotoStandLatest"] move container to workspace 2' >/dev/null
-  i3-msg 'workspace 2; fullscreen enable; workspace 1' >/dev/null
-fi
+# Manages single vs dual-screen layout (supports hotplug):
+# - 1 screen  : frontend only on workspace 1 (no preview window)
+# - 2+ screens: frontend on screen 1 (workspace 1), HQ latest photo preview
+#               fullscreen on screen 2 (workspace 2)
+
+latest="${LATEST_FILE:-/run/photostand/latest.jpg}"
+prev_state=""
+preview_placed=0
+
+is_preview_running() {
+  pgrep -f -- '--title PhotoStandLatest' >/dev/null 2>&1
+}
+
+stop_preview() {
+  if is_preview_running; then
+    pkill -f -- '--title PhotoStandLatest' || true
+  fi
+  preview_placed=0
+}
+
+start_preview() {
+  if ! is_preview_running && [ -f "$latest" ]; then
+    feh --reload 1 --scale-down --auto-zoom --borderless --title PhotoStandLatest -B black "$latest" >/dev/null 2>&1 &
+    preview_placed=0
+  fi
+}
+
+place_windows() {
+  local primary_out="$1"
+  local secondary_out="$2"
+
+  i3-msg "workspace number 1; move workspace to output $primary_out" >/dev/null 2>&1 || true
+
+  # Wait briefly for feh to map its X11 window before moving workspace 2 to screen 2
+  # (i3 destroys an empty workspace if we switch back to workspace 1 before feh arrives).
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    if i3-msg '[title="PhotoStandLatest"] move container to workspace number 2' 2>/dev/null | grep -q '"success":true'; then
+      i3-msg "workspace number 2; move workspace to output $secondary_out; [title=\"PhotoStandLatest\"] fullscreen enable; workspace number 1" >/dev/null 2>&1 || true
+      preview_placed=1
+      return 0
+    fi
+    sleep 0.5
+  done
+  return 1
+}
+
+# Let i3 and Chromium finish initializing on session startup.
+sleep 2
+
+while true; do
+  xrandr_out="$(xrandr --query 2>/dev/null || true)"
+  mapfile -t outs < <(awk '/ connected/ {print $1}' <<<"$xrandr_out")
+  state="${outs[*]}"
+
+  if [ "${#outs[@]}" -ge 2 ]; then
+    primary_out="$(awk '/ connected primary/ {print $1; exit}' <<<"$xrandr_out")"
+    if [ -z "$primary_out" ]; then
+      primary_out="${outs[0]}"
+    fi
+
+    secondary_out=""
+    for o in "${outs[@]}"; do
+      if [ "$o" != "$primary_out" ]; then
+        secondary_out="$o"
+        break
+      fi
+    done
+
+    if [ -n "$secondary_out" ]; then
+      if [ "$state" != "$prev_state" ]; then
+        xrandr --output "$primary_out" --auto --primary --output "$secondary_out" --auto --right-of "$primary_out" || true
+        sleep 1
+        prev_state="$state"
+        preview_placed=0
+      fi
+
+      start_preview
+
+      if [ "$preview_placed" -eq 0 ] && is_preview_running; then
+        place_windows "$primary_out" "$secondary_out" || true
+      fi
+    fi
+  else
+    if [ "$state" != "$prev_state" ]; then
+      xrandr --auto || true
+      prev_state="$state"
+    fi
+    stop_preview
+  fi
+
+  sleep 3
+done

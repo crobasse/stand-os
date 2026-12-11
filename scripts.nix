@@ -33,7 +33,7 @@ in
   ]);
 
   stand-layout = mk "stand-layout" (with pkgs; [
-    coreutils gawk xrandr i3
+    coreutils gawk gnugrep xrandr i3 feh procps
   ]);
 
   stand-status-bar = mk "stand-status-bar" (with pkgs; [

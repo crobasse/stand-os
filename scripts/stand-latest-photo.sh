@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Mirrors the newest photo (watermarked, from the JobSvc API) to $LATEST_FILE via atomic rename.
+# Mirrors the newest full-resolution photo (watermarked, from the JobSvc API) to $LATEST_FILE via atomic rename.
 latest="${LATEST_FILE:-/run/photostand/latest.jpg}"
-api="${API_URL:-http://localhost/api/photos?limit=1}"
+api="${API_URL:-http://localhost/api/photos?limit=1&quality=full}"
 interval="${POLL_SECONDS:-2}"
 last_key=""
 
@@ -25,7 +25,7 @@ while true; do
     url="$(jq -r '.photos[0].url // empty' <<<"$json")"
     if [ -n "$key" ] && [ -n "$url" ] && [ "$key" != "$last_key" ]; then
       tmp="$latest.tmp.jpg"
-      if curl -fsS --max-time 15 -o "$tmp" "$url" && [ -s "$tmp" ]; then
+      if curl -fsS --max-time 30 -o "$tmp" "$url" && [ -s "$tmp" ]; then
         mv -f "$tmp" "$latest"
         last_key="$key"
         echo "[latest-photo] now showing $key"

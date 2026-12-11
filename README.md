@@ -4,9 +4,9 @@ OS du PC physique du Photo Stand : **NixOS + i3** en kiosque (frontend + derniè
 
 ## Ce que fait le PC au démarrage
 
-- Session `stand` automatique **sans écran de connexion** (LightDM en mode `greeter.enable = false`), i3 en 2 volets : **frontend** (Chromium `--app`, ~65 %) + **dernière photo** (feh, ~35 %). Avec 2 écrans, la dernière photo passe en plein écran sur le 2ᵉ.
+- Session `stand` automatique **sans écran de connexion** (LightDM en mode `greeter.enable = false`), i3 : avec **1 seul écran**, seul le **frontend** (Chromium `--app`) est affiché ; avec **2 écrans**, le frontend reste sur le 1ᵉʳ écran et la **dernière photo haute qualité** (`feh`, plein écran) s'affiche automatiquement sur le 2ᵉ.
 - Console de secours (`Ctrl+Alt+F2`) : mot de passe local vide par défaut (Entrée) ou personnalisable via `stand.hashedPassword` ; **SSH reste strictement par clé** (`stand.sshAuthorizedKeys`, authentification par mot de passe désactivée).
-- Services : `photostand` (docker compose du [stand-monorepo](https://github.com/crobasse/stand-monorepo) épinglé par `flake.lock`), `photostand-tether` (gphoto2, redémarre tout seul quand l'appareil est rebranché), `photostand-latest` (alimente la fenêtre « dernière photo » via `/api/photos?limit=1`, rendu watermarké identique à l'impression).
+- Services : `photostand` (docker compose du [stand-monorepo](https://github.com/crobasse/stand-monorepo) épinglé par `flake.lock`), `photostand-tether` (gphoto2, redémarre tout seul quand l'appareil est rebranché), `photostand-latest` (alimente la fenêtre « dernière photo » via `/api/photos?limit=1&quality=full`, rendu haute qualité watermarké identique à l'impression).
 - Barre d'état : IP, conteneurs sains, appareil photo (détection USB passive), espace disque, mode (`INSTALLÉ` / `LIVE`) et profil actif.
 - Raccourcis (`Mod` = touche Windows) : `Mod+Entrée` terminal (Alacritty) · `Mod+d` lanceur (Rofi) · `Mod+1..0` / `Mod+Shift+1..0` bureaux i3 (AZERTY/QWERTY) · `Mod+Shift+M` assistant `stand-provision` · `Mod+Shift+T` relance le tethering · `Mod+Shift+F` recharge le frontend · `Mod+f` plein écran.
 

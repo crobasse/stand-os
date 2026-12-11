@@ -28,7 +28,7 @@ let
 
     # Operator shortcuts
     bindsym $mod+Return exec ${pkgs.alacritty}/bin/alacritty
-    bindsym $mod+d exec --no-startup-id ${pkgs.rofi}/bin/rofi -show drun -modi drun,run
+    bindsym $mod+d exec --no-startup-id ${pkgs.rofi}/bin/rofi -show drun
     bindsym $mod+Shift+m exec ${pkgs.alacritty}/bin/alacritty -e sudo stand-provision menu
     bindsym $mod+Shift+t exec sudo systemctl restart photostand-tether
     bindsym $mod+Shift+f exec ${s.stand-launch-frontend}/bin/stand-launch-frontend --restart
@@ -104,13 +104,13 @@ let
     }
     bindsym $mod+r mode "resize"
 
-    # Latest-photo window takes ~35 % of the width
-    for_window [title="PhotoStandLatest"] resize set width 35 ppt
+    # Preview window (only launched by stand-layout when 2+ screens are connected)
+    assign [title="PhotoStandLatest"] workspace number 2
+    for_window [title="PhotoStandLatest"] fullscreen enable
 
     exec_always --no-startup-id ${pkgs.xset}/bin/xset s off -dpms s noblank
     exec --no-startup-id ${pkgs.unclutter-xfixes}/bin/unclutter --timeout 3
     exec --no-startup-id ${s.stand-launch-frontend}/bin/stand-launch-frontend
-    exec --no-startup-id ${pkgs.runtimeShell} -c 'until [ -f /run/photostand/latest.jpg ]; do sleep 1; done; sleep 3; exec ${pkgs.feh}/bin/feh --reload 1 --scale-down --auto-zoom --borderless --title PhotoStandLatest -B black /run/photostand/latest.jpg'
     exec --no-startup-id ${s.stand-layout}/bin/stand-layout
 
     bar {
